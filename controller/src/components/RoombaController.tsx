@@ -27,7 +27,7 @@ export function RoombaController() {
     onModeChange: setCurrentMode,
   })
 
-  const { panels, reorder, resize, toggle, reset } = useGridLayout()
+  const { panels, reorder, toggle, reset } = useGridLayout()
 
   // Warn before unload when connected
   useEffect(() => {
@@ -76,8 +76,14 @@ export function RoombaController() {
       <PanelGrid
         panels={panels}
         onReorder={reorder}
-        onResize={resize}
         onHide={toggle}
+        getBadge={(id) => {
+          const needsDrive = currentMode !== 'safe' && currentMode !== 'full'
+          if (needsDrive && (id === 'motor' || id === 'joystick' || id === 'led')) {
+            return 'Safe / Full'
+          }
+          return undefined
+        }}
       >
         {renderPanel}
       </PanelGrid>

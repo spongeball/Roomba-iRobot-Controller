@@ -23,11 +23,6 @@ export function JoystickPanel({ currentMode, sendCommand }: JoystickPanelProps) 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
-      {disabled && (
-        <p style={{ fontSize: '0.75em', color: '#666', margin: 0 }}>
-          Richiede Safe o Full
-        </p>
-      )}
 
       <div className="slider-row" style={{ width: '100%' }}>
         <label>Velocità</label>

@@ -1,11 +1,12 @@
 # JavaScript Roomba
 
-A web-based controller for Roomba robot vacuums using an ESP32 microcontroller. This project combines hardware and software to create a custom interface for controlling your Roomba.
+A web-based controller for Roomba robot vacuums using an ESP32 microcontroller. Based on another project. Needs a lot of work.
 
 ## Project Structure
 
 - `/src` - ESP32 firmware source code
 - `/controller` - React-based web interface
+- `/docs` - Documentation abount this version
 
 ## Features
 
@@ -29,8 +30,9 @@ A web-based controller for Roomba robot vacuums using an ESP32 microcontroller. 
 
 1. Clone this repository
 2. Install PlatformIO (for ESP32 firmware)
-3. Install Node.js dependencies for the web interface
-4. Upload firmware to ESP32
+3. Install Node.js dependencies for building the web interface (index.h already present, you can skip this process)
+4. Create secrets.h file
+5. Compile and upload firmware to ESP32
 5. Connect ESP32 to your Roomba
 6. Access the web interface through your browser
 
@@ -57,14 +59,14 @@ npm install
 npm run dev
 ```
 
-When you are ready to deploy the app, you can compile it into a single file, and then convert to byte code with `./compile_page_bytes.sh`
-
-Note - i've found that when I change the app - I need to run "clean" with Platform.io - otherwise I get a content length mismatch - likely doesn't re-upload the new binary for the web UI.
+When you are ready to deploy the app, you can compile it into a single file, and then convert to byte code with `./compile_page_bytes.sh`. This process is automated during the build process (via the pre_build.py file).
 
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## Acknowledgments
+
+Based on https://github.com/wesbos/roomba.
 
 Initial code for the ESP32 wireless serial bridge comes from <https://github.com/TAR-ALEX/ESP32-Wireless-Serial-Web-Interface>

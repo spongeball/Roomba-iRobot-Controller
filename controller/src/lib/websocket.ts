@@ -61,14 +61,17 @@ export function useWebSocket(
     if (wsRef.current?.readyState !== WebSocket.OPEN) return
     wsRef.current.send(JSON.stringify({ commands }))
 
-    // Aggiorna currentMode in base al primo opcode inviato
     const opcode = commands[0]
+    if (opcode !== 137 && opcode !== 146) {
+      addEntry('ws', `TX [${commands.join(', ')}]`)
+    }
+
     const next = modeAfterCommand(opcode, currentModeRef.current)
     if (next !== currentModeRef.current) {
       currentModeRef.current = next
       onModeChange(next)
     }
-  }, [onModeChange])
+  }, [onModeChange, addEntry])
 
   const connect = useCallback(() => {
     if (reconnectRef.current !== null) {
@@ -79,9 +82,7 @@ export function useWebSocket(
     const ws = new WebSocket(getWebSocketUrl())
 
     ws.onopen = () => {
-      setIsConnected(true)
       sensorBufferRef.current = []
-      addEntry('ws', 'Connesso')
     }
 
     ws.onmessage = async (event) => {
@@ -89,9 +90,10 @@ export function useWebSocket(
         try {
           const msg = JSON.parse(event.data)
           if (msg.event === 'connected' && msg.sciMode) {
+            setIsConnected(true)
             currentModeRef.current = msg.sciMode as SciMode
             onModeChange(msg.sciMode as SciMode)
-            addEntry('ws', `Modalità iniziale: ${msg.sciMode}`)
+            addEntry('ws', `Connesso — modalità: ${msg.sciMode}`)
           }
         } catch {
           addEntry('fw', event.data)

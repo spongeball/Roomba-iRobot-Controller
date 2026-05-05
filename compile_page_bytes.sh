@@ -19,6 +19,14 @@ else
 fi
 
 echo "Adding const to index.h"
-sed -i '' '1s/^/const /' toESP32/index.h
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    sed -i '' '1s/^/const /' toESP32/index.h
+else
+    sed -i '1s/^/const /' toESP32/index.h
+fi
 
 cp toESP32/index.h ../src/index.h
+
+# Copy gzipped asset to data/ for LittleFS filesystem upload (pio run -t uploadfs)
+mkdir -p ../data
+cp toESP32/index.html.gz ../data/index.html.gz

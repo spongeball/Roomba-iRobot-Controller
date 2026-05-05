@@ -28,7 +28,6 @@ export function ModePanel({ currentMode, sendCommand }: ModePanelProps) {
     if (cmd === null) return
     sendCommand([cmd])
 
-    // flash the target card
     const el = flashRef.current[target]
     if (el) {
       el.classList.remove('flash')
@@ -42,7 +41,6 @@ export function ModePanel({ currentMode, sendCommand }: ModePanelProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {/* Mode cards */}
       <div className="mode-cards">
         {MODES.map(mode => {
           const isCurrent   = mode === currentMode
@@ -72,41 +70,43 @@ export function ModePanel({ currentMode, sendCommand }: ModePanelProps) {
         })}
       </div>
 
-      {/* Contextual actions */}
-      {inDriveMode ? (
-        <div className="mode-actions">
-          <button onClick={() => sendCommand([135])} title="Clean [135] → Passive">
-            Clean
-          </button>
-          <button onClick={() => sendCommand([134])} title="Spot [134] → Passive">
-            Spot
-          </button>
-          <button onClick={() => sendCommand([136])} title="Max [136] → Passive">
-            Max
-          </button>
-          <button onClick={() => sendCommand([143])} title="Force-Seeking-Dock [143]">
-            Dock
-          </button>
-          <button className="warn" onClick={() => sendCommand([133])} title="Power [133] → Passive, sblocca tasti fisici">
-            Power / Sblocca tasti
-          </button>
-        </div>
-      ) : (
-        <div className="mode-actions">
-          <button
-            className="primary"
-            onClick={() => sendCommand([128])}
-            title="Start [128] → Passive"
-          >
-            Start [128]
-          </button>
-          {currentMode === 'passive' && (
-            <span style={{ fontSize: '0.75em', color: '#666', alignSelf: 'center' }}>
-              Tasti fisici operativi
-            </span>
-          )}
-        </div>
-      )}
+      <div className="mode-actions">
+        <button
+          className="primary"
+          onClick={() => sendCommand([128])}
+          title="Start [128] → Passive"
+        >
+          Start
+        </button>
+        <button
+          disabled={!inDriveMode}
+          onClick={() => sendCommand([135])}
+          title="Clean [135] → Passive"
+        >
+          Clean
+        </button>
+        <button
+          disabled={!inDriveMode}
+          onClick={() => sendCommand([134])}
+          title="Spot [134] → Passive"
+        >
+          Spot
+        </button>
+        <button
+          disabled={!inDriveMode}
+          onClick={() => sendCommand([136])}
+          title="Max [136] → Passive"
+        >
+          Max
+        </button>
+        <button
+          disabled={!inDriveMode}
+          onClick={() => sendCommand([143])}
+          title="Force-Seeking-Dock [143]"
+        >
+          Dock
+        </button>
+      </div>
     </div>
   )
 }

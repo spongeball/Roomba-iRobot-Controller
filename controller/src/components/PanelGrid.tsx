@@ -14,12 +14,12 @@ export const PANEL_TITLES: Record<string, string> = {
 interface PanelGridProps {
   panels: PanelConfig[]
   onReorder: (fromId: string, toId: string) => void
-  onResize: (id: string) => void
   onHide: (id: string) => void
+  getBadge?: (id: string) => string | undefined
   children: (id: string) => React.ReactNode
 }
 
-export function PanelGrid({ panels, onReorder, onResize, onHide, children }: PanelGridProps) {
+export function PanelGrid({ panels, onReorder, onHide, getBadge, children }: PanelGridProps) {
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTargetId, setDropTargetId] = useState<string | null>(null)
 
@@ -36,10 +36,10 @@ export function PanelGrid({ panels, onReorder, onResize, onHide, children }: Pan
       key={p.id}
       id={p.id}
       title={PANEL_TITLES[p.id] ?? p.id}
+      badge={getBadge?.(p.id)}
       size={p.size}
       isDragging={draggingId === p.id}
       isDropTarget={dropTargetId === p.id}
-      onResize={() => onResize(p.id)}
       onHide={() => onHide(p.id)}
       onDragStart={(e) => {
         setDraggingId(p.id)

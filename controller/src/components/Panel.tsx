@@ -3,10 +3,10 @@ import type { PanelSize } from '../lib/grid-layout'
 interface PanelProps {
   id: string
   title: string
+  badge?: string
   size: PanelSize
   isDragging: boolean
   isDropTarget: boolean
-  onResize: () => void
   onHide: () => void
   onDragStart: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent) => void
@@ -15,11 +15,9 @@ interface PanelProps {
   children: React.ReactNode
 }
 
-const SIZE_LABEL: Record<PanelSize, string> = { small: 'S', medium: 'M', large: 'L' }
-
 export function Panel({
-  title, size, isDragging, isDropTarget,
-  onResize, onHide, onDragStart, onDragOver, onDragLeave, onDrop,
+  title, badge, isDragging, isDropTarget,
+  onHide, onDragStart, onDragOver, onDragLeave, onDrop,
   children,
 }: PanelProps) {
   const classes = [
@@ -31,7 +29,6 @@ export function Panel({
   return (
     <div
       className={classes}
-      data-size={size}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
@@ -43,10 +40,8 @@ export function Panel({
       >
         <span className="panel-drag-handle">⠿</span>
         <span className="panel-title">{title}</span>
+        {badge && <span className="panel-badge">{badge}</span>}
         <div className="panel-controls">
-          <button className="panel-btn" onClick={onResize} title="Cambia dimensione">
-            {SIZE_LABEL[size]}
-          </button>
           <button className="panel-btn" onClick={onHide} title="Nascondi pannello">
             ✕
           </button>

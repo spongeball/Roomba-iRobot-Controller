@@ -20,6 +20,13 @@ function buildLedCommand(s: LedState): number[] {
   return [139, bits, s.color, s.intensity]
 }
 
+const LED_BUTTONS: { key: keyof Pick<LedState, 'spot' | 'clean' | 'max' | 'dirt'>; label: string }[] = [
+  { key: 'spot',  label: 'Batteria' },
+  { key: 'clean', label: 'Spot'     },
+  { key: 'max',   label: 'Dock'     },
+  { key: 'dirt',  label: 'Warning'  },
+]
+
 export function LedPanel({ currentMode, sendCommand }: LedPanelProps) {
   const [leds, setLeds] = useState<LedState>({
     spot: false, clean: false, max: false, dirt: false,
@@ -36,23 +43,16 @@ export function LedPanel({ currentMode, sendCommand }: LedPanelProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {disabled && (
-        <p style={{ fontSize: '0.75em', color: '#666', margin: 0 }}>
-          Richiede Safe o Full
-        </p>
-      )}
-
-      <div className="check-row">
-        {(['spot', 'clean', 'max', 'dirt'] as const).map(key => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={leds[key]}
-              disabled={disabled}
-              onChange={e => update({ [key]: e.target.checked })}
-            />
-            {key.charAt(0).toUpperCase() + key.slice(1)}
-          </label>
+      <div className="btn-row">
+        {LED_BUTTONS.map(({ key, label }) => (
+          <button
+            key={key}
+            className={leds[key] ? 'active' : ''}
+            disabled={disabled}
+            onClick={() => update({ [key]: !leds[key] })}
+          >
+            {label}
+          </button>
         ))}
       </div>
 

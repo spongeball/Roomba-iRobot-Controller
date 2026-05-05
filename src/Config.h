@@ -41,13 +41,14 @@ struct StaticString
 
 #include "secrets.h" // Include secrets file with sensitive data
 
-#define CONFIG_FIELDS(FIELD)                                  \
-  FIELD(StaticString<100>, ssid_Router, WIFI_SSID);           \
-  FIELD(StaticString<100>, password_Router, WIFI_PASSWORD);   \
-  FIELD(StaticString<100>, ssid_AP, AP_SSID);                 \
-  FIELD(StaticString<100>, password_AP, AP_PASSWORD);         \
-  FIELD(StaticString<100>, IP_AP, AP_IP);                      \
-  FIELD(StaticString<100>, hostname, DEVICE_HOSTNAME)
+#define CONFIG_FIELDS(FIELD)                                       \
+  FIELD(StaticString<100>, ssid_Router,    WIFI_SSID);             \
+  FIELD(StaticString<100>, password_Router,WIFI_PASSWORD);         \
+  FIELD(StaticString<100>, ssid_AP,        AP_SSID);               \
+  FIELD(StaticString<100>, password_AP,    AP_PASSWORD);           \
+  FIELD(StaticString<100>, IP_AP,          AP_IP);                 \
+  FIELD(StaticString<100>, hostname,       DEVICE_HOSTNAME);       \
+  FIELD(StaticString<64>,  auth_token,     DEVICE_AUTH_TOKEN)
 
 inline void writeByteIntoEEPROM(int address, uint8_t number)
 {

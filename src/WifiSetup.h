@@ -47,7 +47,6 @@ void WiFi_Setup()
     LOG("Waiting for WiFi connection...");
     while (WiFi.status() != WL_CONNECTED)
     {
-      LOG(".");
       if (millis() - startTime > timeout)
       {
         LOG("WiFi connection timed out");
@@ -62,6 +61,7 @@ void WiFi_Setup()
     IPAddress local_ip = WiFi.localIP();
 
     // Initialize mDNS when connected to WiFi
+    LOG("Starting mDNS responder...");
     if (MDNS.begin(cfg.hostname.data))
     {
       MDNS.addService("http", "tcp", 80);
@@ -79,10 +79,12 @@ void WiFi_Setup()
     WiFi.softAPConfig(local_IP, gateway, subnet);
     if (strlen(cfg.password_AP.data) >= 8)
     {
+      LOG("Starting WiFi in AP mode...");
       WiFi.softAP(cfg.ssid_AP.data, cfg.password_AP.data);
     }
     else
     {
+      LOG("Starting WiFi in AP mode with open network...");
       WiFi.softAP(cfg.ssid_AP.data, nullptr);
     }
   }

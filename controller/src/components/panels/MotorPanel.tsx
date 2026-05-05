@@ -55,11 +55,6 @@ export function MotorPanel({ currentMode, sendCommand }: MotorPanelProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {disabled && (
-        <p style={{ fontSize: '0.75em', color: '#666', margin: 0 }}>
-          Richiede Safe o Full
-        </p>
-      )}
 
       <div className="btn-row">
         <ToggleBtn

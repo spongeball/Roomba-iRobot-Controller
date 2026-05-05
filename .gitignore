@@ -7,6 +7,10 @@
 # Secrets file
 src/secrets.h
 
+# npm and build artifacts
+controller/toESP32/
+data/
+
 .DS_Store
 js-src/
 node_modules/
