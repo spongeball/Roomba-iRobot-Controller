@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roomba SCI Controller</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Header ── -->
+  <header>
+    <h1>iRobot Roomba SCI</h1>
+    <div class="header-docs">
+      <button class="ghost" onclick="openModal('modal-notes')">? Note</button>
+      <button class="ghost" onclick="openModal('modal-legend')">&#9776; Legenda</button>
+    </div>
+    <button id="btnConnect" class="primary">Connetti</button>
+    <button id="btnDisconnect" disabled>Disconnetti</button>
+    <span id="status">Non connesso</span>
+  </header>
+
+  <!-- ── Left: modalità + log + pulizia + motori + sensori ── -->
+  <div class="panel panel-left" id="controls" style="opacity:0.4; pointer-events:none;">
+
+    <h2>Modalità SCI</h2>
+    <div class="btn-row">
+      <button class="primary" style="font-weight:bold;" onclick="initSequence()">INIT<br><small>[128]+[130]</small></button>
+      <button class="primary" onclick="send([128])">Start<br><small>[128]</small></button>
+      <button onclick="send([130])">Control<br><small>[130]</small></button>
+      <button onclick="send([132])">Full<br><small>[132]</small></button>
+      <button onclick="send([131])">Safe<br><small>[131]</small></button>
+    </div>
+    <div class="btn-row">
+      <button class="danger" onclick="send([133])">Power/Sleep<br><small>[133]</small></button>
+      <button class="warn" onclick="send([133])" title="Manda Power [133] → torna in Passive → i tasti fisici tornano a rispondere">Sblocca tasti<br><small>[133]</small></button>
+    </div>
+
+    <h2>Pulizia</h2>
+    <div class="btn-row">
+      <button onclick="send([135])">Clean<br><small>[135]</small></button>
+      <button onclick="send([134])">Spot<br><small>[134]</small></button>
+      <button onclick="send([136])">Max<br><small>[136]</small></button>
+      <button onclick="send([143])">Dock<br><small>[143]</small></button>
+    </div>
+
+    <h2>Motori Pulizia</h2>
+    <div class="btn-row">
+      <button id="btnVacuum"    onclick="toggleMotor('vacuum')">Vacuum OFF</button>
+      <button id="btnMainBrush" onclick="toggleMotor('main')">Main Brush OFF</button>
+      <button id="btnSideBrush" onclick="toggleMotor('side')">Side Brush OFF</button>
+    </div>
+
+    <h2>Sensori</h2>
+    <div class="btn-row">
+      <button class="primary" onclick="readAndDisplaySensors()">Aggiorna sensori</button>
+    </div>
+    <div id="sensor-display">
+      <div class="sensor-group">
+        <div class="sensor-label">Batteria</div>
+        <div class="sensor-row">
+          <span class="sv" id="s-charging">—</span>
+          <span class="sk">Stato carica</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-voltage">—</span>
+          <span class="sk">Voltaggio</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-current">—</span>
+          <span class="sk">Corrente</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-temp">—</span>
+          <span class="sk">Temperatura</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-charge">—</span>
+          <span class="sk">Carica</span>
+        </div>
+      </div>
+      <div class="sensor-group">
+        <div class="sensor-label">Contatti</div>
+        <div class="sensor-row">
+          <span class="sv" id="s-bump-l">—</span>
+          <span class="sk">Bump sinistro</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-bump-r">—</span>
+          <span class="sk">Bump destro</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-wall">—</span>
+          <span class="sk">Muro</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-vwall">—</span>
+          <span class="sk">Muro virtuale</span>
+        </div>
+      </div>
+      <div class="sensor-group">
+        <div class="sensor-label">Cliff</div>
+        <div class="sensor-row">
+          <span class="sv" id="s-cliff-l">—</span>
+          <span class="sk">Sinistra</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-cliff-fl">—</span>
+          <span class="sk">Fronte-sin</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-cliff-fr">—</span>
+          <span class="sk">Fronte-des</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-cliff-r">—</span>
+          <span class="sk">Destra</span>
+        </div>
+      </div>
+      <div class="sensor-group">
+        <div class="sensor-label">Navigazione</div>
+        <div class="sensor-row">
+          <span class="sv" id="s-distance">—</span>
+          <span class="sk">Distanza</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-angle">—</span>
+          <span class="sk">Angolo</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-dirt-l">—</span>
+          <span class="sk">Sporco sin</span>
+        </div>
+        <div class="sensor-row">
+          <span class="sv" id="s-dirt-r">—</span>
+          <span class="sk">Sporco des</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="log-area">
+      <div id="log-header">
+        LOG
+        <button onclick="clearLog()" style="padding:1px 7px; min-height:unset; font-size:0.78em;">Pulisci</button>
+      </div>
+      <div id="log"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Right: LED + movimento ── -->
+  <div class="panel panel-right" id="controls2" style="opacity:0.4; pointer-events:none;">
+
+    <h2>LED</h2>
+    <div class="check-row">
+      <label><input type="checkbox" id="ledSpot"  onchange="updateLeds()"> Spot</label>
+      <label><input type="checkbox" id="ledClean" onchange="updateLeds()"> Clean</label>
+      <label><input type="checkbox" id="ledMax"   onchange="updateLeds()"> Max</label>
+      <label><input type="checkbox" id="ledDirt"  onchange="updateLeds()"> Dirt</label>
+    </div>
+    <div class="check-row" style="margin-top:6px;">
+      <label>Status:
+        <select id="ledStatus" onchange="updateLeds()">
+          <option value="0">Off</option>
+          <option value="1">Rosso</option>
+          <option value="2">Verde</option>
+          <option value="3">Ambra</option>
+        </select>
+      </label>
+    </div>
+    <div class="slider-row">
+      <label>Pwr Color</label>
+      <input type="range" id="pwrColor" min="0" max="255" value="0" oninput="updateLeds()">
+      <span class="val" id="pwrColorVal">0</span>
+    </div>
+    <div class="slider-row">
+      <label>Pwr Intensity</label>
+      <input type="range" id="pwrInt" min="0" max="255" value="128" oninput="updateLeds()">
+      <span class="val" id="pwrIntVal">128</span>
+    </div>
+
+    <div class="drive-wrap">
+      <h2>Movimento</h2>
+      <div class="slider-row">
+        <label>Velocità</label>
+        <input type="range" id="velocity" min="50" max="500" value="200"
+               oninput="document.getElementById('velVal').textContent=this.value">
+        <span class="val" id="velVal">200</span> mm/s
+      </div>
+      <div class="drive-grid">
+        <div class="empty"></div>
+        <button onmousedown="startDrive('forward')" onmouseup="stopDrive()"
+                ontouchstart="startDrive('forward')" ontouchend="stopDrive()">↑</button>
+        <div class="empty"></div>
+        <button onmousedown="startDrive('left')" onmouseup="stopDrive()"
+                ontouchstart="startDrive('left')" ontouchend="stopDrive()">←</button>
+        <button onclick="driveStop()">■</button>
+        <button onmousedown="startDrive('right')" onmouseup="stopDrive()"
+                ontouchstart="startDrive('right')" ontouchend="stopDrive()">→</button>
+        <div class="empty"></div>
+        <button onmousedown="startDrive('backward')" onmouseup="stopDrive()"
+                ontouchstart="startDrive('backward')" ontouchend="stopDrive()">↓</button>
+        <div class="empty"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── Modal: Note di funzionamento ── -->
+<div class="modal-backdrop" id="modal-notes" onclick="backdropClose(event, 'modal-notes')">
+  <div class="modal">
+    <div class="modal-title">
+      Note di funzionamento
+      <button class="modal-close" onclick="closeModal('modal-notes')">✕</button>
+    </div>
+
+    <h3>Tasti fisici non rispondono</h3>
+    <p>Quando la SCI è in modalità <strong>Safe</strong> o <strong>Full</strong>, il firmware ignora completamente la pressione dei tasti fisici (Power, Spot, Clean, Max).</p>
+    <p>Il manuale dice: <em>"Roomba will wait with all motors off and will not respond to button presses or other sensor input."</em></p>
+    <p><strong>Soluzione via seriale:</strong> invia <code>Power [133]</code> — riporta la SCI in modalità <strong>Passive</strong> e i tasti fisici tornano a funzionare. Il bottone <strong>"Sblocca tasti"</strong> fa esattamente questo.</p>
+    <p><strong>Se il cavo è staccato:</strong> togli e reinserisci fisicamente la batteria — resetta la SCI in modalità Off.</p>
+
+    <h3>Sequenza di avvio corretta</h3>
+    <p>La SCI richiede una sequenza precisa prima di controllare il robot:</p>
+    <ol>
+      <li><strong>Start [128]</strong> — abilita la SCI → modalità Passive. <em>Deve essere il primo comando inviato.</em></li>
+      <li><strong>Control [130]</strong> — abilita controllo utente → modalità Safe. Da qui si possono muovere i motori.</li>
+      <li>(opzionale) <strong>Full [132]</strong> — disabilita protezioni cliff/wheeldrop per controllo totale.</li>
+    </ol>
+    <p>Qualsiasi comando inviato prima di Start viene ignorato.</p>
+  </div>
+</div>
+
+<!-- ── Modal: Legenda comandi ── -->
+<div class="modal-backdrop" id="modal-legend" onclick="backdropClose(event, 'modal-legend')">
+  <div class="modal">
+    <div class="modal-title">
+      Legenda comandi SCI
+      <button class="modal-close" onclick="closeModal('modal-legend')">✕</button>
+    </div>
+
+    <h3>Comandi</h3>
+    <table>
+      <tr><th>Comando</th><th class="code">Opcode</th><th>Bytes</th><th>Sequenza</th><th>Descrizione</th></tr>
+      <tr><td>Start</td><td class="code">128</td><td>0</td><td>[128]</td><td>Avvia SCI → Passive. Primo comando obbligatorio.</td></tr>
+      <tr><td>Baud</td><td class="code">129</td><td>1</td><td>[129] [baud code]</td><td>Imposta baud rate. Default 57600 (code=10). Attendi 100ms dopo.</td></tr>
+      <tr><td>Control</td><td class="code">130</td><td>0</td><td>[130]</td><td>Abilita controllo utente → Safe.</td></tr>
+      <tr><td>Safe</td><td class="code">131</td><td>0</td><td>[131]</td><td>Modalità Safe. Protezioni cliff/wheeldrop attive.</td></tr>
+      <tr><td>Full</td><td class="code">132</td><td>0</td><td>[132]</td><td>Modalità Full: controllo completo, protezioni disabilitate.</td></tr>
+      <tr><td>Power</td><td class="code">133</td><td>0</td><td>[133]</td><td>Sleep / torna in Passive. Richiede Safe o Full.</td></tr>
+      <tr><td>Spot</td><td class="code">134</td><td>0</td><td>[134]</td><td>Spot cleaning → Passive.</td></tr>
+      <tr><td>Clean</td><td class="code">135</td><td>0</td><td>[135]</td><td>Pulizia normale → Passive.</td></tr>
+      <tr><td>Max</td><td class="code">136</td><td>0</td><td>[136]</td><td>Pulizia massima → Passive.</td></tr>
+      <tr><td>Drive</td><td class="code">137</td><td>4</td><td>[137] [vH] [vL] [rH] [rL]</td><td>Velocità: -500÷500 mm/s. Raggio: -2000÷2000 mm. 32768=dritto, -1=CW, 1=CCW.</td></tr>
+      <tr><td>Motors</td><td class="code">138</td><td>1</td><td>[138] [bits]</td><td>Bit0=Side Brush, Bit1=Vacuum, Bit2=Main Brush.</td></tr>
+      <tr><td>Leds</td><td class="code">139</td><td>3</td><td>[139] [led bits] [color] [intensity]</td><td>Bit0=Dirt, Bit1=Max, Bit2=Clean, Bit3=Spot, Bit4-5=Status. Color 0=verde 255=rosso.</td></tr>
+      <tr><td>Song</td><td class="code">140</td><td>2N+2</td><td>[140] [num] [len] [note] [dur]…</td><td>Definisce canzone (0-15), max 16 note MIDI (31-127), durata in 1/64s.</td></tr>
+      <tr><td>Play</td><td class="code">141</td><td>1</td><td>[141] [song num]</td><td>Suona la canzone specificata (0-15).</td></tr>
+      <tr><td>Sensors</td><td class="code">142</td><td>1</td><td>[142] [packet]</td><td>Richiede dati sensori. Packet 0=tutti (26B), 1=10B, 2=6B, 3=10B.</td></tr>
+      <tr><td>Force-Seeking-Dock</td><td class="code">143</td><td>0</td><td>[143]</td><td>Attiva ricerca base di ricarica.</td></tr>
+    </table>
+
+    <h3>Baud Codes [129]</h3>
+    <table style="width:auto;">
+      <tr><th>Code</th><th>Baud</th><th>Code</th><th>Baud</th></tr>
+      <tr><td>0</td><td>300</td><td>6</td><td>14400</td></tr>
+      <tr><td>1</td><td>600</td><td>7</td><td>19200</td></tr>
+      <tr><td>2</td><td>1200</td><td>8</td><td>28800</td></tr>
+      <tr><td>3</td><td>2400</td><td>9</td><td>38400</td></tr>
+      <tr><td>4</td><td>4800</td><td>10</td><td>57600 (default)</td></tr>
+      <tr><td>5</td><td>9600</td><td>11</td><td>115200</td></tr>
+    </table>
+
+    <h3>Sensor Packets [142]</h3>
+    <table>
+      <tr><th>Packet</th><th>Size</th><th>Contenuto</th></tr>
+      <tr><td>0</td><td>26B</td><td>Tutti i sensori</td></tr>
+      <tr><td>1</td><td>10B</td><td>Bumps/Wheeldrops, Wall, Cliff L/FL/FR/R, VirtualWall, MotorOvercurrents, DirtLeft, DirtRight</td></tr>
+      <tr><td>2</td><td>6B</td><td>RemoteOpcode, Buttons, Distance, Angle</td></tr>
+      <tr><td>3</td><td>10B</td><td>ChargingState, Voltage, Current, Temperature, Charge, Capacity</td></tr>
+    </table>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function backdropClose(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  });
+
+  // Sincronizza pannello destro con pannello sinistro
+  const obs = new MutationObserver(() => {
+    const s = document.getElementById('controls').style;
+    const r = document.getElementById('controls2');
+    r.style.opacity = s.opacity;
+    r.style.pointerEvents = s.pointerEvents;
+  });
+  obs.observe(document.getElementById('controls'), { attributes: true, attributeFilter: ['style'] });
+
+  window.addEventListener('beforeunload', e => { e.preventDefault(); });
+</script>
+</body>
+</html>
